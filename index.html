@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131720">
+<title>아케이드 보관함</title><style>:root{color-scheme:dark;--bg:#141923;--rail:#10141c;--panel:#1a202b;--line:#2b3444;--text:#f3f6fc;--muted:#a6b2c7;--lime:#cefb71;--violet:#bea9ff;--blue:#9ad2ff;font-family:"Pretendard",Inter,"Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
+button,input{font:inherit}
+button,a,input{outline-offset:4px}
+button{border:0;cursor:pointer;color:inherit}
+button:disabled{opacity:.55;cursor:wait}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+svg{width:20px;height:20px;display:block;flex:none}
+.layout{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:29px 18px;position:sticky;top:0;height:100dvh}
+.brand{display:flex;align-items:center;gap:12px;margin:1px 7px 51px;font-size:19px;line-height:1;font-weight:900;letter-spacing:.12em}
+.brand small{display:block;font-size:12px;color:var(--lime);letter-spacing:.32em;margin-top:5px}
+.brand-icon{background:var(--lime);color:#172313;border-radius:12px;padding:10px}
+.brand-icon svg{width:24px;height:24px}
+nav{display:grid;gap:7px}
+.nav{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:9px;background:transparent;color:var(--muted);font-size:15px;font-weight:600}
+.nav:hover,.nav.active{background:#252d3a;color:var(--text)}
+.nav.active svg{color:var(--lime)}
+.server{border-top:1px solid var(--line);margin-top:auto;padding:19px 6px 0;display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700}
+.server>span{margin-top:6px;border-radius:50%;width:8px;height:8px;background:#8190a6}
+.server>span.online{background:var(--lime);box-shadow:0 0 12px #cefb7170}
+.server>span.offline{background:#ff928a}
+.server small,.drop small,.choices small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:5px}
+main{width:min(100%,1500px);padding:42px clamp(22px,4vw,64px) 52px;margin:auto;align-self:start}
+.top,.library-top,.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{margin-bottom:29px}
+.top h1{font-size:clamp(26px,3vw,37px);letter-spacing:-.065em}
+.top p,.dialog-head p{margin-top:8px;color:var(--muted);line-height:1.55}
+.primary,.secondary,.danger,.icon{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--lime);color:#172111;border-radius:9px;padding:11px 15px;font-weight:750;white-space:nowrap}
+.primary:hover{background:#deff9e}
+.secondary,.icon{border:1px solid #46526a;background:#232c3b;color:var(--text)}
+.secondary:hover,.icon:hover{background:#354157}
+.danger{background:#ff9c96;color:#3a1716}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:235px;border:1px solid #493d67;border-radius:17px;background:linear-gradient(110deg,#262038 12%,#292244 55%,#1d2c38);padding:27px 32px}
+.hero-copy{z-index:1}
+.hero-kicker{color:#d1c1ff;font-size:13px;font-weight:700}
+.hero h2{font-size:clamp(42px,6vw,71px);letter-spacing:-.075em;line-height:1.06;color:#f5edff;margin:7px 0 9px;font-weight:900}
+.hero p{font-size:15px;color:#e0d9eb}
+.hero-actions{display:flex;gap:10px;margin-top:20px}
+.art{position:absolute;inset:-20px -30px -35px 40%;pointer-events:none;opacity:.95;background:radial-gradient(ellipse at 73% 43%,#96f57435,transparent 34%),radial-gradient(ellipse at 56% 58%,#8c68ff62,transparent 55%);mask-image:linear-gradient(90deg,transparent,#000 19%)}
+.art-grid{position:absolute;inset:17% -10% -27% 9%;transform:perspective(450px) rotateX(54deg) rotateZ(-17deg);background:repeating-linear-gradient(90deg,#c7aaff49 0 1px,transparent 1px 31px),repeating-linear-gradient(0deg,#c7aaff49 0 1px,transparent 1px 31px);mask-image:radial-gradient(ellipse,#000,transparent 72%)}
+.arc{position:absolute;top:18%;left:39%;width:44%;height:59%;border:1px solid #b79aff9a;box-shadow:0 0 19px #a789ff50,inset 0 0 19px #a789ff50;transform:skewX(-27deg) rotate(-13deg);border-radius:16px}
+.arc-b{top:22%;left:45%;width:45%;height:59%;border-color:#aef77e66;box-shadow:0 0 19px #adff7450,inset 0 0 19px #adff7450}
+.pixel{position:absolute;width:13px;aspect-ratio:1;background:var(--lime);box-shadow:0 0 18px var(--lime);transform:rotate(28deg);border-radius:2px}
+.p1{top:30%;left:58%;width:23px}.p2{top:51%;left:75%;width:32px}.p3{top:67%;left:63%;background:#cfabff;box-shadow:0 0 18px #cfabff}.p4{top:24%;left:82%;width:9px}.p5{top:63%;left:87%;background:#cfabff;width:11px;box-shadow:0 0 18px #cfabff}
+.library{margin-top:32px}
+.library-top{margin-bottom:14px}
+.library-top>div{display:flex;align-items:baseline;gap:11px}
+.library h2{font-size:23px;letter-spacing:-.05em}
+#count{color:var(--muted);font-size:14px}
+.search{display:flex;align-items:center;gap:8px;color:var(--muted);padding:0 11px;background:var(--rail);border:1px solid var(--line);border-radius:8px;width:min(100%,260px)}
+.search input{width:100%;background:transparent;color:var(--text);border:0;padding:10px 0;font-size:14px}
+.drop{display:flex;align-items:center;gap:13px;background:#1b232b;border:1px dashed #657754;border-radius:11px;padding:13px 16px;margin-bottom:17px}
+.drop.drag{background:#313e2d;border-color:var(--lime)}
+.drop-icon{padding:9px;background:#2b382e;color:var(--lime);border-radius:8px}
+.drop .secondary{margin-left:auto;padding:8px 12px;font-size:14px}
+.table{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}
+.table-head,.row{display:grid;grid-template-columns:minmax(145px,1fr) 70px 78px minmax(246px,auto);align-items:center;gap:12px;padding:12px 15px}
+.table-head{font-size:13px;color:var(--muted);background:#1e2633;font-weight:700}
+.row{border-top:1px solid var(--line);font-size:14px}
+.row:hover{background:#202938}
+.item-name{min-width:0;display:flex;align-items:center;gap:10px}
+.item-name strong,.item-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-name small{color:var(--muted);margin-top:4px}
+.item-icon{padding:8px;border-radius:8px;background:#26394b;color:var(--blue);display:inline-flex;flex:none}
+.item-icon.folder{background:#36314c;color:var(--violet)}
+.item-icon.url{background:#334129;color:var(--lime)}
+.row .type,.row .size{color:var(--muted)}
+.actions{display:flex;gap:5px;justify-content:flex-end}
+.actions button,.actions a{font-size:13px;padding:6px 7px;gap:4px}
+.actions svg{width:15px;height:15px}
+.actions .icon{background:transparent}
+.empty{padding:30px 16px;color:var(--muted);text-align:center;line-height:1.6}
+.empty button{margin-top:12px}
+dialog{width:min(94vw,485px);padding:23px;color:var(--text);background:#1b222e;border:1px solid #48546c;border-radius:14px;box-shadow:0 28px 80px #0009;max-height:90dvh}
+dialog::backdrop{background:#080b12c9}
+.dialog-head{align-items:flex-start;margin-bottom:17px}
+.dialog-head h2{font-size:23px;overflow-wrap:anywhere;letter-spacing:-.04em}
+.dialog-head p{font-size:14px;overflow-wrap:anywhere}
+.icon.close{padding:7px}
+.choices{display:grid;gap:8px;margin-bottom:18px}
+.choices button{display:flex;align-items:center;gap:12px;text-align:left;background:#222c3b;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.choices button:hover{background:#303d52}
+form label{display:grid;gap:5px;margin:10px 0;font-size:14px;color:var(--muted)}
+form input{background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text)}
+form .primary{width:100%;margin-top:5px}
+.viewer{width:min(96vw,1050px)}
+.view-actions,.confirm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.confirm{justify-content:flex-end;margin-top:18px}
+.viewer iframe{display:block;width:100%;height:min(63dvh,660px);border:1px solid var(--line);background:#0c0f16;border-radius:9px}
+.viewer pre{max-height:63dvh;overflow:auto;background:#10151d;border:1px solid var(--line);border-radius:9px;padding:15px;color:#d9f7a7;font:14px/1.65 ui-monospace,Consolas,monospace;tab-size:4;margin:0}
+.viewer .table{max-height:57dvh;overflow:auto}
+#toast{position:fixed;bottom:22px;right:22px;z-index:4;max-width:calc(100% - 44px);padding:12px 17px;border:1px solid #60774c;border-radius:10px;background:#263325;color:var(--text);box-shadow:0 7px 24px #0006}
+#toast:empty{display:none}
+#toast.error{border-color:#a76a69;background:#40292e}
+@media(max-width:1000px){.layout{grid-template-columns:172px minmax(0,1fr)}.rail{padding-inline:12px}.table-head,.row{grid-template-columns:minmax(130px,1fr) 54px minmax(230px,auto)}.size,.table-head span:nth-child(3){display:none}}
+@media(max-width:760px){.layout{display:block}.rail{position:static;height:auto;padding:12px 15px;display:flex;flex-direction:row;gap:14px;align-items:center;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0;font-size:15px}.brand-icon{padding:6px}.brand-icon svg{width:19px;height:19px}.brand small{font-size:9px}.rail nav{display:flex;flex-wrap:wrap;gap:3px}.nav{font-size:13px;padding:7px}.nav svg{display:none}.server{margin-top:0;margin-left:auto;padding:0;border:0;font-size:12px}.server small{font-size:11px}main{padding-top:24px}.top{align-items:flex-start}.top p{font-size:14px}.top .primary{font-size:13px;padding:9px}.hero{padding:24px 20px;min-height:210px}}
+@media(max-width:510px){.library h2{font-size:19px}.library-top{align-items:flex-start}.library-top>div{flex-wrap:wrap;gap:5px}.search{width:48%}.drop{flex-wrap:wrap;padding:11px}.drop strong{font-size:14px}.drop small{font-size:12px}.drop .secondary{margin-left:0}.table-head{display:none}.row{grid-template-columns:minmax(0,1fr);gap:8px}.row .type{display:none}.actions{justify-content:flex-start}.art{opacity:.52;left:24%}.viewer{padding:12px}}
+
+.top-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.bulk-dialog{width:min(94vw,610px)}
+.bulk-summary{color:var(--muted);font-size:14px;margin:12px 0 8px}
+.bulk-list{padding:0;margin:0;list-style:none;border:1px solid var(--line);border-radius:9px;max-height:39dvh;overflow:auto}
+.bulk-list li+li{border-top:1px solid var(--line)}
+.bulk-row{display:flex;align-items:center;gap:10px;padding:9px 11px}
+.bulk-row .item-name{flex:1}
+.bulk-row .state{font-size:13px;white-space:nowrap;color:var(--muted)}
+.bulk-row .state.done{color:var(--lime)}
+.bulk-row .state.failed{color:#ffaaa3}
+.bulk-row .icon{padding:5px}
+.bulk-row .icon svg{width:16px;height:16px}
+.bulk-dialog progress{display:block;width:100%;height:12px;margin:12px 0 0;accent-color:var(--lime)}
+.bulk-dialog progress[hidden]{display:none}
+@media(max-width:640px){.top{flex-direction:column;align-items:flex-start}.top-actions{justify-content:flex-start}.top-actions .secondary{font-size:13px;padding:9px}.bulk-row{gap:7px}.bulk-row .item-icon{padding:6px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="rail">
+  <a class="brand" href="index.html" aria-label="아케이드 보관함 홈"><span class="brand-icon" data-icon="game"></span><span>ARCADE<small>VAULT</small></span></a>
+  <nav aria-label="보관함 분류">
+    <button class="nav active" data-filter="all"><span data-icon="grid"></span>전체 보관함</button>
+    <button class="nav" data-filter="file"><span data-icon="file"></span>파일</button>
+    <button class="nav" data-filter="folder"><span data-icon="folder"></span>폴더</button>
+    <button class="nav" data-filter="url"><span data-icon="link"></span>웹 주소</button>
+  </nav>
+  <div class="server"><span id="signal"></span><div>이 브라우저에 저장<small id="connection">연결 확인 중</small></div></div>
+</aside>
+<main>
+  <header class="top">
+    <div><h1>아케이드 보관함</h1><p>게임 파일과 프로젝트를 올리고, 보관함에서 바로 플레이하세요.</p></div>
+    <div class="top-actions">
+      <button id="add" class="secondary"><span data-icon="plus"></span> 새 항목 추가</button>
+      <button id="bulk" class="primary"><span data-icon="upload"></span> 일괄 업로드</button>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="demoHeading">
+    <div class="hero-copy"><span class="hero-kicker">플레이 가능 · 샘플 게임</span><h2 id="demoHeading">Neon Dash</h2>
+    <p>20초 동안 빛나는 타일을 찾아 기록을 올리세요.</p>
+    <div class="hero-actions"><button id="demo" class="primary"><span data-icon="play"></span> 플레이</button><button id="demoSource" class="secondary"><span data-icon="code"></span> 코드 확인</button></div></div>
+    <div class="art" aria-hidden="true"><div class="art-grid"></div><div class="arc arc-a"></div><div class="arc arc-b"></div><div class="pixel p1"></div><div class="pixel p2"></div><div class="pixel p3"></div><div class="pixel p4"></div><div class="pixel p5"></div></div>
+  </section>
+  <section class="library" aria-labelledby="collection">
+    <div class="library-top"><div><h2 id="collection">전체 보관함</h2><span id="count"></span></div>
+    <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="이름 또는 경로 검색" aria-label="이름 또는 경로 검색"></label></div>
+    <div id="drop" class="drop"><span class="drop-icon" data-icon="upload"></span><div><strong>파일 또는 폴더를 이곳에 놓으세요</strong><small>파일당 4 MB · 폴더당 16 MB · 폴더당 최대 200개 파일</small></div><button id="browse" class="secondary">파일 선택</button></div>
+    <div class="table"><div class="table-head"><span>이름</span><span>유형</span><span>크기</span><span>작업</span></div><div id="list" aria-live="polite"><div class="empty">보관함을 불러오는 중입니다.</div></div></div>
+  </section>
+</main>
+</div>
+
+<input id="files" type="file" multiple hidden>
+<input id="folders" type="file" webkitdirectory multiple hidden>
+<dialog id="addDialog">
+  <div class="dialog-head"><div><h2>새 항목 추가</h2><p>파일, 프로젝트 폴더 또는 웹 주소를 등록하세요.</p></div><button class="icon close" type="button" aria-label="닫기" data-icon="x"></button></div>
+  <div class="choices">
+    <button id="chooseFile"><span class="item-icon file" data-icon="file"></span><span><strong>파일 올리기</strong><small>HTML 게임, 이미지, 문서 등</small></span></button>
+    <button id="chooseFolder"><span class="item-icon folder" data-icon="folder"></span><span><strong>폴더 올리기</strong><small>하위 폴더와 상대 경로 유지</small></span></button>
+  </div>
+  <form id="linkForm"><h3>웹 주소 등록</h3><label>이름 <input id="linkName" maxlength="240" placeholder="예: 나의 게임" required></label><label>주소 <input id="linkUrl" type="url" placeholder="https://example.com" maxlength="2048" required></label><button class="primary" type="submit"><span data-icon="plus"></span> 주소 등록</button></form>
+</dialog>
+<dialog id="bulkDialog" class="bulk-dialog" aria-labelledby="bulkTitle">
+  <div class="dialog-head"><div><h2 id="bulkTitle">일괄 업로드</h2><p>파일과 폴더를 선택한 뒤 전체 업로드를 누르세요.</p></div><button class="icon close" type="button" aria-label="닫기" data-icon="x"></button></div>
+  <div class="view-actions">
+    <button id="addBulkFiles" class="secondary"><span data-icon="file"></span> 파일 선택</button>
+    <button id="addBulkFolder" class="secondary"><span data-icon="folder"></span> 폴더 선택</button>
+  </div>
+  <p id="bulkSummary" class="bulk-summary" role="status"></p>
+  <ul id="bulkList" class="bulk-list" aria-label="업로드할 항목"></ul>
+  <progress id="bulkProgress" max="1" value="0" aria-label="일괄 업로드 진행률" hidden></progress>
+  <div class="confirm">
+    <button id="clearBulk" class="secondary">목록 비우기</button>
+    <button id="startBulk" class="primary"><span data-icon="upload"></span><span id="bulkAction">전체 업로드</span></button>
+  </div>
+</dialog>
+<dialog id="viewDialog" class="viewer">
+  <div class="dialog-head"><div><h2 id="viewTitle"></h2><p id="viewMeta"></p></div><button class="icon close" type="button" aria-label="닫기" data-icon="x"></button></div>
+  <div id="viewActions" class="view-actions"></div><div id="viewContent"></div>
+</dialog>
+<dialog id="deleteDialog">
+  <div class="dialog-head"><div><h2>항목 삭제</h2><p id="deleteMessage"></p></div><button class="icon close" type="button" aria-label="닫기" data-icon="x"></button></div>
+  <div class="confirm"><button id="cancelDelete" class="secondary">취소</button><button id="deleteConfirm" class="danger">삭제</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>function createOfflineVault(demo) {
+  const database = new Promise((resolve,reject) => {
+    const request = indexedDB.open('arcade-vault-local',1);
+    request.onupgradeneeded = () => request.result.createObjectStore('items',{keyPath:'id'});
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(new Error('브라우저 저장소를 열 수 없습니다.'));
+  });
+  const types = {
+    html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',txt:'text/plain',
+    md:'text/plain',csv:'text/plain',json:'application/json',xml:'text/xml',svg:'image/svg+xml',png:'image/png',
+    jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',avif:'image/avif',ico:'image/x-icon',
+    mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf',
+    woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf'
+  };
+  const mime = path => types[path.split('.').at(-1).toLowerCase()] || 'application/octet-stream';
+  const copyName = name => {
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? name.slice(0,dot) + ' (복사본)' + name.slice(dot) : name + ' (복사본)';
+  };
+  async function storeCall(mode, operation) {
+    const db = await database;
+    return new Promise((resolve,reject) => {
+      const transaction = db.transaction('items',mode);
+      const request = operation(transaction.objectStore('items'));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(new Error('저장 공간 또는 브라우저 설정을 확인해 주세요.'));
+    });
+  }
+  const read = operation => storeCall('readonly',operation);
+  const write = operation => storeCall('readwrite',operation);
+  const requireItem = async id => {
+    const item = await read(store => store.get(id));
+    if (!item) throw new Error('항목을 찾을 수 없습니다.');
+    return item;
+  };
+  const getBlob = async (id,path) => {
+    const item = await requireItem(id);
+    const file = item.files.find(asset => asset.path === path);
+    if (!file) throw new Error('파일을 찾을 수 없습니다.');
+    return file.blob;
+  };
+  function makeBlob(file) {
+    const content = atob(file.base64);
+    const bytes = new Uint8Array(content.length);
+    for (let i=0; i<content.length; i++) bytes[i] = content.charCodeAt(i);
+    return {path:file.path,blob:new Blob([bytes],{type:mime(file.path)})};
+  }
+  async function api(request, method, data) {
+    const url = new URL(request,'http://vault.local');
+    const [route,id,operation] = url.pathname.slice(1).split('/');
+    if (request === '/demo.html') return new Response(demo);
+    if (request === '/api/items' && method === 'GET') {
+      const items = await read(store => store.getAll());
+      return Response.json({items:items.sort((a,b) => b.created_at.localeCompare(a.created_at)).map(item => ({
+        ...item,files:item.files.map(file => ({path:file.path,size:file.blob.size}))
+      }))});
+    }
+    if (request === '/api/items' && method === 'POST') {
+      const id = data.id ?? crypto.randomUUID();
+      if (await read(store => store.get(id))) return Response.json({id});
+      const item = {id,kind:data.kind,name:data.name,created_at:new Date().toISOString(),files:[]};
+      if (data.kind === 'url') {
+        const link = new URL(data.url);
+        if (!['http:','https:'].includes(link.protocol) || link.username || link.password) {
+          throw new Error('http 또는 https 주소를 입력해 주세요.');
+        }
+        item.url = link.href;
+      } else {
+        item.files = data.files.map(makeBlob);
+      }
+      await write(store => store.add(item));
+      return Response.json({id},{status:201});
+    }
+    if (route === 'play') {
+      const path = url.pathname.split('/').slice(3).map(decodeURIComponent).join('/');
+      return new Response(await getBlob(id,path));
+    }
+    if (operation === 'source' || operation === 'download') {
+      return new Response(await getBlob(id,url.searchParams.get('path')));
+    }
+    if (operation === 'copy') {
+      const item = await requireItem(id);
+      if (data?.path && item.kind === 'folder') {
+        const original = item.files.find(file => file.path === data.path);
+        if (!original) throw new Error('원본 파일을 찾을 수 없습니다.');
+        const slash = data.path.lastIndexOf('/');
+        const path = data.path.slice(0,slash + 1) + copyName(data.path.slice(slash + 1));
+        if (item.files.some(file => file.path === path)) throw new Error('같은 이름의 복사본이 있습니다.');
+        item.files.push({path,blob:original.blob});
+        await write(store => store.put(item));
+        return Response.json({id});
+      }
+      item.id = crypto.randomUUID();
+      item.name = item.kind === 'file' ? copyName(item.name) : item.name + ' (복사본)';
+      item.created_at = new Date().toISOString();
+      if (item.kind === 'file') item.files[0].path = item.name;
+      await write(store => store.add(item));
+      return Response.json({id:item.id});
+    }
+    if (method === 'DELETE') {
+      await write(store => store.delete(id));
+      return Response.json({ok:true});
+    }
+    throw new Error('요청한 기능을 사용할 수 없습니다.');
+  }
+  return {api,getBlob,demo};
+}
+
+window.arcadeOfflineVault = createOfflineVault("<!doctype html>\n<html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Neon Dash</title>\n<style>\n:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 18%,#30264e,#101521 75%);color:#fff;font:16px system-ui}main{width:min(94vw,475px);padding:18px;text-align:center}h1{margin:0 0 8px;font-size:clamp(32px,8vw,55px);letter-spacing:-.07em}p{margin:0 0 12px;color:#d5c8f2}.stats{display:flex;justify-content:space-between;margin:15px 0;font-weight:700}.stats b{color:#cefb71;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tile{width:100%;aspect-ratio:1.15;border:1px solid #5c4b7a;border-radius:9px;background:#271f3b;cursor:pointer}.tile.hit{background:#cefb71;border-color:#e3ffa7;box-shadow:0 0 20px #cefb7190}.tile:disabled{cursor:default}.start{margin:15px 0 0;background:#cefb71;color:#19220f;border:0;border-radius:8px;padding:9px 17px;font:700 16px system-ui}.start:disabled{visibility:hidden}.status{min-height:1.4em;margin-top:9px;margin-bottom:0}\n</style></head><body>\n<main><h1>Neon Dash</h1><p>빛나는 타일을 빠르게 누르세요.</p>\n<div class=\"stats\"><span>점수 <b id=\"score\">0</b></span><span>남은 시간 <b id=\"timer\">20.0</b>초</span></div>\n<div class=\"grid\" id=\"grid\"></div>\n<button id=\"start\" class=\"start\">게임 시작</button><p id=\"status\" class=\"status\" role=\"status\"></p></main>\n<script>\nconst grid = document.getElementById('grid');\nconst scoreText = document.getElementById('score');\nconst timerText = document.getElementById('timer');\nconst status = document.getElementById('status');\nconst start = document.getElementById('start');\nlet score = 0;\nlet target = -1;\nlet best = 0;\nlet ends = 0;\nlet tick;\nconst tiles = Array.from({length:16}, (_, i) => {\n  const tile = document.createElement('button');\n  tile.className = 'tile';\n  tile.setAttribute('aria-label', (i + 1) + '번 타일');\n  tile.disabled = true;\n  grid.append(tile);\n  tile.addEventListener('click', () => {\n    if (!ends || performance.now() >= ends || target !== i) return;\n    scoreText.textContent = ++score;\n    choose();\n  });\n  return tile;\n});\nfunction choose() {\n  if (target >= 0) tiles[target].classList.remove('hit');\n  const previous = target;\n  target = Math.floor(Math.random() * (previous < 0 ? 16 : 15));\n  if (previous >= 0 && target >= previous) target++;\n  tiles[target].classList.add('hit');\n}\nfunction update() {\n  const remaining = Math.max(0, ends - performance.now());\n  timerText.textContent = (remaining / 1000).toFixed(1);\n  if (remaining) return;\n  clearInterval(tick);\n  ends = 0;\n  tiles[target].classList.remove('hit');\n  target = -1;\n  tiles.forEach(tile => { tile.disabled = true; });\n  best = Math.max(best, score);\n  status.textContent = '종료 · ' + score + '점 · 최고 ' + best + '점';\n  start.disabled = false;\n  start.textContent = '다시 시작';\n}\nstart.addEventListener('click', () => {\n  start.disabled = true;\n  status.textContent = '';\n  score = 0;\n  scoreText.textContent = '0';\n  ends = performance.now() + 20000;\n  timerText.textContent = '20.0';\n  tiles.forEach(tile => { tile.disabled = false; });\n  choose();\n  tick = setInterval(update, 50);\n});\n<\/script></body></html>\n");
+const icons = {
+  game:'<rect x="2" y="5" width="20" height="14" rx="5"/><path d="M7 9v6m-3-3h6m5 0h.01m3-2h.01"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  link:'<path d="M10 13l4-4m-6 7-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', play:'<path d="m8 5 12 7-12 7z"/>',
+  code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>',
+  x:'<path d="m6 6 12 12m0-12L6 18"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  open:'<path d="M13 4h7v7m0-7-9 9m7 1v6H4V6h6"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
+  download:'<path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/>'
+};
+const $ = id => document.getElementById(id);
+const offlineVault = window.arcadeOfflineVault;
+const kindNames = {all:'전체 보관함',file:'파일',folder:'폴더',url:'웹 주소'};
+const knownPreview = /\.(html?|txt|md|csv|json|xml|js|mjs|css|svg|png|jpe?g|gif|webp|avif|ico|mp3|wav|ogg|mp4|webm)$/i;
+const MB = 1024 * 1024;
+let items = [];
+let filter = 'all';
+let failure = '';
+let loaded = false;
+let busy = false;
+let bulkRunning = false;
+let bulkQueue = [];
+let toastTimer;
+let viewToken = 0;
+let pendingDelete;
+
+function element(tag, cls, value) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (value) el.textContent = value;
+  return el;
+}
+function paintIcon(el, name) {
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
+  return el;
+}
+function action(label, icon, callback, cls = 'secondary') {
+  const el = element('button',cls);
+  el.type = 'button';
+  if (icon) paintIcon(el,icon);
+  if (label) el.append(document.createTextNode(label));
+  el.addEventListener('click',callback);
+  return el;
+}
+document.querySelectorAll('[data-icon]').forEach(el => paintIcon(el,el.dataset.icon));
+
+function toast(message, error = false) {
+  clearTimeout(toastTimer);
+  $('toast').className = error ? 'error' : '';
+  $('toast').textContent = message;
+  toastTimer = setTimeout(() => { $('toast').textContent = ''; }, error ? 8200 : 4000);
+}
+function showError(error) { toast(error.message || '작업 중 오류가 발생했습니다.', true); }
+function formatSize(bytes) {
+  if (bytes >= MB) return (bytes / MB).toFixed(1) + ' MB';
+  if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return bytes + ' B';
+}
+function fileHref(item, path, mode = 'play') {
+  return mode === 'play'
+    ? '/play/' + item.id + '/' + path.split('/').map(encodeURIComponent).join('/')
+    : '/api/' + item.id + '/' + mode + '?path=' + encodeURIComponent(path);
+}
+async function api(path, method = 'GET', data) {
+  if (offlineVault) return offlineVault.api(path,method,data);
+  const result = await fetch(path,{method,headers:data ? {'Content-Type':'application/json'} : {},body:data ? JSON.stringify(data) : undefined});
+  if (!result.ok) {
+    const body = await result.json().catch(() => ({}));
+    throw new Error(body.error || '서버 요청에 실패했습니다. (' + result.status + ')');
+  }
+  return result;
+}
+async function refresh() {
+  try {
+    const result = await api('/api/items');
+    ({items} = await result.json());
+    $('signal').className = 'online';
+    $('connection').textContent = '연결됨';
+    failure = '';
+  } catch (error) {
+    failure = error.message;
+    $('signal').className = 'offline';
+    $('connection').textContent = '연결 오류';
+  }
+  loaded = true;
+  render();
+}
+function render() {
+  const query = $('query').value.trim().toLowerCase();
+  const visible = items.filter(item => (filter === 'all' || filter === item.kind) &&
+    (!query || [item.name,item.url,...item.files.map(file => file.path)].some(value => value?.toLowerCase().includes(query))));
+  $('collection').textContent = kindNames[filter];
+  $('count').textContent = loaded && !failure ? visible.length + '개' : '';
+  if (!visible.length) {
+    const message = element('div','empty',failure || (query ? '일치하는 항목이 없습니다.' : '등록된 항목이 없습니다.'));
+    if (failure) {
+      message.append(element('br'),action('다시 연결',null,refresh));
+    }
+    $('list').replaceChildren(message);
+    return;
+  }
+  $('list').replaceChildren(...visible.map(item => makeRow(item)));
+}
+function makeRow(item, file) {
+  const row = element('div','row');
+  const kind = file ? 'file' : item.kind;
+  const name = element('div','item-name');
+  const title = file?.path ?? item.name;
+  const nameText = element('div');
+  nameText.append(element('strong',null,title));
+  if (!file && item.kind === 'url') nameText.append(element('small',null,item.url));
+  if (!file && item.kind === 'folder') nameText.append(element('small',null,'파일 ' + item.files.length + '개'));
+  name.title = title;
+  name.append(paintIcon(element('span','item-icon ' + kind),kind === 'url' ? 'link' : kind),nameText);
+  const controls = element('div','actions');
+  controls.append(action('열기','open',() => openItem(item,file)),
+    action('복사','copy',() => copyItem(item,file)));
+  if (kind !== 'url') controls.append(action('코드 확인','code',() => {
+    if (kind === 'folder') openFolder(item, true);
+    else openSource(item,file ?? item.files[0],!!file);
+  }));
+  if (!file) {
+    const remove = action('','trash',() => askDelete(item),'icon');
+    remove.title = '삭제';
+    remove.setAttribute('aria-label',item.name + ' 삭제');
+    controls.append(remove);
+  }
+  row.append(name,element('span','type',kindNames[kind]),
+    element('span','size',kind === 'url' ? '—' : formatSize(file?.size ?? item.files.reduce((n,value) => n+value.size,0))),controls);
+  return row;
+}
+async function copyText(value) {
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(value); return; } catch { /* embedded sites may block clipboard access */ }
+  }
+  const field = element('textarea');
+  field.value = value;
+  field.style.cssText = 'position:fixed;left:-2000px;top:0';
+  const active = document.activeElement;
+  (document.querySelector('dialog[open]') ?? document.body).append(field);
+  field.select();
+  const copied = document.execCommand('copy');
+  field.remove();
+  active?.focus();
+  if (!copied) throw new Error('클립보드에 복사할 수 없습니다.');
+}
+async function copyItem(item, file) {
+  try {
+    if (item.kind === 'url') {
+      await copyText(item.url);
+      toast('웹 주소를 클립보드에 복사했습니다.');
+      return;
+    }
+    await api('/api/' + item.id + '/copy','POST',file ? {path:file.path} : {});
+    await refresh();
+    if (file && $('viewDialog').open) {
+      const updated = items.find(value => value.id === item.id);
+      if (updated) openFolder(updated);
+    }
+    toast('보관함에 복사본을 만들었습니다.');
+  } catch (error) { showError(error); }
+}
+function askDelete(item) {
+  pendingDelete = item;
+  $('deleteMessage').textContent = '「' + item.name + '」' + (item.kind === 'folder' ? ' 폴더와 안의 파일을 삭제할까요?' : ' 항목을 삭제할까요?');
+  $('deleteDialog').showModal();
+}
+$('deleteConfirm').addEventListener('click',async () => {
+  if (!pendingDelete) return;
+  $('deleteConfirm').disabled = true;
+  try {
+    await api('/api/' + pendingDelete.id,'DELETE');
+    $('deleteDialog').close();
+    await refresh();
+    toast('항목을 삭제했습니다.');
+  } catch (error) { showError(error); }
+  finally { $('deleteConfirm').disabled = false; }
+});
+$('cancelDelete').addEventListener('click',() => $('deleteDialog').close());
+
+function view(title, subtitle, actions, content) {
+  const token = ++viewToken;
+  $('viewTitle').textContent = title;
+  $('viewMeta').textContent = subtitle;
+  $('viewActions').replaceChildren(...actions);
+  $('viewContent').replaceChildren(content);
+  if (!$('viewDialog').open) $('viewDialog').showModal();
+  return token;
+}
+function openFolder(item, code = false, prefix = '') {
+  const list = element('div','table');
+  const folders = new Set();
+  for (const file of item.files.filter(value => value.path.startsWith(prefix))) {
+    const rest = file.path.slice(prefix.length);
+    const slash = rest.indexOf('/');
+    if (slash === -1) {
+      list.append(makeRow(item,file));
+      continue;
+    }
+    const folder = rest.slice(0,slash);
+    if (folders.has(folder)) continue;
+    folders.add(folder);
+    const row = element('div','row');
+    const name = element('div','item-name');
+    name.append(paintIcon(element('span','item-icon folder'),'folder'),element('strong',null,folder));
+    const controls = element('div','actions');
+    controls.append(action('열기','open',() => openFolder(item,code,prefix + folder + '/')));
+    row.append(name,element('span','type','폴더'),element('span','size','—'),controls);
+    list.append(row);
+  }
+  const actions = [];
+  if (prefix) {
+    actions.push(action('상위 폴더',null,() => openFolder(item,code,prefix.split('/').slice(0,-2).map(part => part + '/').join(''))));
+  }
+  const index = item.files.find(file => /^index\.html?$/i.test(file.path)) ??
+    item.files.find(file => /\.html?$/i.test(file.path));
+  if (index) actions.push(action(code ? 'HTML 코드 확인' : '프로젝트 플레이',code ? 'code' : 'play',
+    () => code ? openSource(item,index,true) : openItem(item,index),'primary'));
+  view(item.name,prefix || (code ? '파일별로 코드를 확인할 수 있습니다.' : '프로젝트 폴더'),actions,list);
+}
+function openFrame(title, subtitle, url, actions) {
+  const iframe = element('iframe');
+  iframe.setAttribute('sandbox','allow-scripts');
+  iframe.setAttribute('allow','fullscreen');
+  iframe.title = title;
+  iframe.src = url;
+  view(title,subtitle,actions,iframe);
+}
+async function openFolderGame(item, file, actions) {
+  const placeholder = element('div','empty','프로젝트를 불러오는 중입니다.');
+  const token = view(file.path,formatSize(file.size),actions,placeholder);
+  const assets = new Set(item.files.map(asset => asset.path));
+  const base = new URL(fileHref(item,file.path),offlineVault ? 'http://vault.local' : location.href);
+  const cached = new Map();
+  function resolve(reference, from) {
+    try {
+      const target = new URL(reference,from);
+      const root = '/play/' + item.id + '/';
+      if (target.origin !== base.origin || !target.pathname.startsWith(root)) return null;
+      const path = decodeURIComponent(target.pathname.slice(root.length));
+      return assets.has(path) ? {path,target} : null;
+    } catch { return null; }
+  }
+  function dataUrl(path) {
+    if (!cached.has(path)) {
+      cached.set(path,(async () => {
+        const result = await api(fileHref(item,path));
+        const blob = await result.blob();
+        return new Promise((accept,reject) => {
+          const reader = new FileReader();
+          reader.onload = () => accept(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      })());
+    }
+    return cached.get(path);
+  }
+  async function replaceCss(css, from) {
+    const references = [...css.matchAll(/url\(\s*(["']?)([^"'()]+?)\1\s*\)/gi)];
+    const replacements = await Promise.all(references.map(async match => {
+      const asset = resolve(match[2].trim(),from);
+      return asset ? 'url("' + await dataUrl(asset.path) + asset.target.hash + '")' : match[0];
+    }));
+    let output = '';
+    let offset = 0;
+    references.forEach((match,index) => {
+      output += css.slice(offset,match.index) + replacements[index];
+      offset = match.index + match[0].length;
+    });
+    return output + css.slice(offset);
+  }
+  try {
+    const result = await api(fileHref(item,file.path,'source'));
+    const markup = await result.text();
+    const doc = new DOMParser().parseFromString(markup,'text/html');
+    doc.querySelectorAll('base, meta[http-equiv]').forEach(node => node.remove());
+    const policy = doc.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; script-src 'unsafe-inline' data: blob:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:; base-uri 'none'; form-action 'none'";
+    doc.head.prepend(policy);
+    await Promise.all(Array.from(doc.querySelectorAll('link[href],script[src],img[src],input[type=image][src],audio[src],video[src],video[poster],source[src],track[src],style,[style]'),async node => {
+      if (node.tagName === 'STYLE') node.textContent = await replaceCss(node.textContent,base);
+      if (node.hasAttribute('style')) node.setAttribute('style',await replaceCss(node.getAttribute('style'),base));
+      for (const attr of ['href','src','poster']) {
+        const raw = node.getAttribute(attr);
+        if (!raw) continue;
+        const asset = resolve(raw,base);
+        if (!asset) continue;
+        if (node.tagName === 'LINK' && node.relList.contains('stylesheet')) {
+          const cssFile = await api(fileHref(item,asset.path,'source'));
+          const css = await replaceCss(await cssFile.text(),asset.target);
+          node.setAttribute('href','data:text/css;charset=utf-8,' + encodeURIComponent(css));
+        } else {
+          node.setAttribute(attr,await dataUrl(asset.path) + asset.target.hash);
+        }
+      }
+    }));
+    if (token !== viewToken) return;
+    const iframe = element('iframe');
+    iframe.setAttribute('sandbox','allow-scripts');
+    iframe.setAttribute('allow','fullscreen');
+    iframe.title = file.path;
+    iframe.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
+    $('viewContent').replaceChildren(iframe);
+  } catch (error) {
+    if (token === viewToken) placeholder.textContent = error.message || '프로젝트를 열 수 없습니다.';
+  }
+}
+async function downloadOffline(item,file) {
+  const blob = await offlineVault.getBlob(item.id,file.path);
+  const url = URL.createObjectURL(blob);
+  const link = element('a');
+  link.href = url;
+  link.download = file.path.split('/').at(-1);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+}
+function downloadLink(item, file) {
+  if (offlineVault) return action('다운로드','download',() => downloadOffline(item,file).catch(showError));
+  const link = element('a','secondary');
+  link.href = fileHref(item,file.path,'download');
+  link.download = file.path.split('/').at(-1);
+  paintIcon(link,'download');
+  link.append('다운로드');
+  return link;
+}
+function openItem(item, file) {
+  if (item.kind === 'url') {
+    window.open(item.url,'_blank','noopener,noreferrer');
+    return;
+  }
+  if (item.kind === 'folder' && !file) {
+    openFolder(item);
+    return;
+  }
+  const asset = file ?? item.files[0];
+  if (!asset) return;
+  const link = downloadLink(item,asset);
+  if (offlineVault && (/\.pdf$/i.test(asset.path) || !knownPreview.test(asset.path))) {
+    downloadOffline(item,asset).catch(showError);
+    return;
+  }
+  if (/\.pdf$/i.test(asset.path)) {
+    window.open(fileHref(item,asset.path),'_blank','noopener,noreferrer');
+    return;
+  }
+  if (!knownPreview.test(asset.path)) {
+    document.body.append(link);
+    link.click();
+    link.remove();
+    return;
+  }
+  const actions = [action('코드 확인','code',() => openSource(item,asset,!!file)),link];
+  if (file) actions.unshift(action('폴더 보기','folder',() => openFolder(item)));
+  if ((offlineVault || item.kind === 'folder') && /\.html?$/i.test(asset.path)) {
+    openFolderGame(item,asset,actions);
+    return;
+  }
+  if (offlineVault) {
+    offlineVault.getBlob(item.id,asset.path).then(blob => {
+      const url = URL.createObjectURL(blob);
+      openFrame(asset.path,formatSize(asset.size),url,actions);
+      $('viewDialog').addEventListener('close',() => URL.revokeObjectURL(url),{once:true});
+    }).catch(showError);
+    return;
+  }
+  openFrame(asset.path,formatSize(asset.size),fileHref(item,asset.path),actions);
+}
+async function openSource(item, file, inFolder = false) {
+  if (!file) return;
+  const display = element('pre',null,'파일을 읽는 중입니다.');
+  const demo = !item;
+  const buttons = demo ? [action('플레이','play',startDemo)] :
+    [action('열기','open',() => openItem(item,inFolder ? file : undefined)),downloadLink(item,file)];
+  if (inFolder) buttons.unshift(action('폴더 보기','folder',() => openFolder(item,true)));
+  const token = view(file.path,'소스 코드 · UTF-8',buttons,display);
+  try {
+    const result = await api(demo ? '/demo.html' : fileHref(item,file.path,'source'));
+    const value = new TextDecoder('utf-8',{fatal:true}).decode(await result.arrayBuffer());
+    if (/\0/.test(value)) throw new Error();
+    if (token !== viewToken) return;
+    display.textContent = value || '(빈 파일)';
+    $('viewActions').append(action('코드 복사','copy',async () => {
+      try { await copyText(value); toast('코드를 클립보드에 복사했습니다.'); }
+      catch (error) { showError(error); }
+    }));
+  } catch {
+    if (token === viewToken) display.textContent = '텍스트를 표시할 수 없습니다. 바이너리 파일은 다운로드해 열어 주세요.';
+  }
+}
+function startDemo() {
+  const actions = [action('코드 확인','code',() => openSource(null,{path:'neon-dash.html'}))];
+  if (offlineVault) {
+    const frame = element('iframe');
+    frame.setAttribute('sandbox','allow-scripts');
+    frame.title = 'Neon Dash';
+    frame.srcdoc = offlineVault.demo;
+    view('Neon Dash','20초 타일 게임',actions,frame);
+    return;
+  }
+  openFrame('Neon Dash','20초 타일 게임','/demo.html',actions);
+}
+
+async function readAsset(file, path) {
+  const data = new Uint8Array(await file.arrayBuffer());
+  let base64;
+  if (typeof data.toBase64 === 'function') base64 = data.toBase64();
+  else {
+    const chunks = [];
+    for (let i = 0; i < data.length; i += 16384) chunks.push(String.fromCharCode(...data.subarray(i,i+16384)));
+    base64 = btoa(chunks.join(''));
+  }
+  return {path,base64};
+}
+function validateUpload({assets}) {
+  if (!assets.length) throw new Error('폴더 안에 파일이 없습니다.');
+  if (assets.length > 200 || assets.some(asset => asset.file.size > 4*MB)
+      || assets.reduce((sum,asset) => sum + asset.file.size,0) > 16*MB) {
+    throw new Error('파일당 4 MB, 폴더당 16 MB 및 최대 200개 파일까지 지원합니다.');
+  }
+}
+async function uploadGroup(group) {
+  const {name,kind,assets,id} = group;
+  validateUpload(group);
+  const files = await Promise.all(assets.map(asset => readAsset(asset.file,asset.path)));
+  await api('/api/items','POST',{kind,name,files,id});
+}
+async function revealUploadedItems() {
+  $('query').value = '';
+  setFilter('all');
+  await refresh();
+}
+async function selectUploads(groups) {
+  if (busy) return toast('현재 업로드가 끝날 때까지 기다려 주세요.',true);
+  busy = true;
+  let success = 0;
+  const errors = [];
+  try {
+    for (const group of groups) {
+      const {name} = group;
+      try {
+        toast(name + ' 업로드 중…');
+        await uploadGroup(group);
+        success++;
+      } catch (error) {
+        errors.push(name + ' · ' + error.message);
+      }
+    }
+    if (success) await revealUploadedItems();
+    if (errors.length) toast((success ? success + '개 등록. ' : '') + errors.join(' / '),true);
+    else if (success) toast(success + '개 항목을 등록했습니다.');
+  } finally {
+    busy = false;
+    if ($('bulkDialog').open) renderBulk();
+  }
+}
+function enqueueBulk(groups) {
+  if (bulkRunning) return;
+  if (bulkQueue.length && bulkQueue.every(entry => entry.state === 'done')) bulkQueue = [];
+  for (const group of groups) {
+    const entry = {...group,id:crypto.randomUUID(),state:'pending'};
+    try { validateUpload(entry); }
+    catch (error) {
+      entry.state = 'invalid';
+      entry.error = error.message;
+    }
+    bulkQueue.push(entry);
+  }
+  $('bulkProgress').hidden = true;
+  renderBulk();
+}
+function renderBulk() {
+  const done = bulkQueue.filter(entry => entry.state === 'done').length;
+  const failed = bulkQueue.filter(entry => entry.state === 'failed' || entry.state === 'invalid').length;
+  const remaining = bulkQueue.filter(entry => entry.state === 'pending' || entry.state === 'failed').length;
+  const summary = bulkQueue.length
+    ? ['항목 ' + bulkQueue.length + '개', done ? '완료 ' + done + '개' : '', failed ? '오류 ' + failed + '개' : '']
+      .filter(Boolean).join(' · ')
+    : '아직 선택한 항목이 없습니다.';
+  $('bulkSummary').textContent = summary;
+  $('startBulk').disabled = busy || !remaining;
+  $('clearBulk').disabled = bulkRunning || !bulkQueue.length;
+  $('addBulkFiles').disabled = bulkRunning;
+  $('addBulkFolder').disabled = bulkRunning;
+  $('bulkAction').textContent = bulkRunning ? '업로드 중…' : remaining && !bulkQueue.some(entry => entry.state === 'pending')
+    ? '실패 항목 다시 올리기' : '전체 업로드';
+  const labels = {pending:'대기',uploading:'올리는 중',done:'완료',failed:'실패',invalid:'크기 초과'};
+  $('bulkList').replaceChildren(...bulkQueue.map(entry => {
+    const row = element('li','bulk-row');
+    const name = element('div','item-name');
+    const label = element('div');
+    const size = entry.assets.reduce((total,asset) => total + asset.file.size,0);
+    label.append(element('strong',null,entry.name));
+    label.append(element('small',null,entry.error || formatSize(size)));
+    label.title = entry.error || entry.name;
+    name.append(paintIcon(element('span','item-icon ' + entry.kind),entry.kind),label);
+    const state = element('span','state ' + (entry.error ? 'failed' : entry.state),labels[entry.state]);
+    row.append(name,state);
+    if (!bulkRunning) {
+      const remove = action('','x',() => {
+        bulkQueue = bulkQueue.filter(value => value !== entry);
+        $('bulkProgress').hidden = true;
+        renderBulk();
+      },'icon');
+      remove.setAttribute('aria-label',entry.name + ' 목록에서 제거');
+      row.append(remove);
+    }
+    return row;
+  }));
+}
+async function runBulk() {
+  if (busy) return;
+  const batch = bulkQueue.filter(entry => entry.state === 'pending' || entry.state === 'failed');
+  if (!batch.length) return;
+  busy = true;
+  bulkRunning = true;
+  const progress = $('bulkProgress');
+  progress.hidden = false;
+  progress.max = batch.length;
+  progress.value = 0;
+  let success = 0;
+  try {
+    for (const entry of batch) {
+      entry.state = 'uploading';
+      entry.error = '';
+      renderBulk();
+      try {
+        await uploadGroup(entry);
+        entry.state = 'done';
+        success++;
+      } catch (error) {
+        entry.state = 'failed';
+        entry.error = error.message;
+      }
+      progress.value++;
+      renderBulk();
+    }
+    if (success) await revealUploadedItems();
+    toast(success + '개 업로드 완료' + (success < batch.length ? ' · ' + (batch.length - success) + '개 실패' : ''),success < batch.length);
+  } finally {
+    bulkRunning = false;
+    busy = false;
+    renderBulk();
+  }
+}
+function fromFiles(files) {
+  return files.map(file => ({kind:'file',name:file.name,assets:[{file,path:file.name}]}));
+}
+function fromFolder(files) {
+  const groups = new Map();
+  for (const file of files) {
+    const [name,...path] = file.webkitRelativePath.split('/');
+    if (!groups.has(name)) groups.set(name,[]);
+    groups.get(name).push({file,path:path.join('/')});
+  }
+  return Array.from(groups,([name,assets]) => ({kind:'folder',name,assets}));
+}
+async function walk(entry, prefix, assets) {
+  if (assets.length > 200) return;
+  if (entry.isFile) {
+    const file = await new Promise((resolve,reject) => entry.file(resolve,reject));
+    assets.push({file,path:prefix + entry.name});
+    return;
+  }
+  const reader = entry.createReader();
+  while (assets.length <= 200) {
+    const batch = await new Promise((resolve,reject) => reader.readEntries(resolve,reject));
+    if (!batch.length) break;
+    for (const child of batch) await walk(child,prefix + entry.name + '/',assets);
+  }
+}
+async function dropItems(event) {
+  event.preventDefault();
+  $('drop').classList.remove('drag');
+  const transfer = event.dataTransfer;
+  const entries = Array.from(transfer.items ?? [],item => item.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.length) return selectUploads(fromFiles(Array.from(transfer.files)));
+  const groups = [];
+  try {
+    for (const entry of entries) {
+      const assets = [];
+      if (entry.isDirectory) {
+        const reader = entry.createReader();
+        while (assets.length <= 200) {
+          const batch = await new Promise((resolve,reject) => reader.readEntries(resolve,reject));
+          if (!batch.length) break;
+          for (const child of batch) await walk(child,'',assets);
+        }
+        groups.push({kind:'folder',name:entry.name,assets});
+      } else {
+        await walk(entry,'',assets);
+        groups.push({kind:'file',name:entry.name,assets});
+      }
+    }
+    await selectUploads(groups);
+  } catch (error) { showError(error); }
+}
+function setFilter(value) {
+  filter = value;
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    const active = button.dataset.filter === value;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+  if (loaded) render();
+}
+document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click',() => setFilter(button.dataset.filter)));
+$('query').addEventListener('input',render);
+$('add').addEventListener('click',() => $('addDialog').showModal());
+$('browse').addEventListener('click',() => $('files').click());
+$('chooseFile').addEventListener('click',() => $('files').click());
+$('chooseFolder').addEventListener('click',() => $('folders').click());
+$('bulk').addEventListener('click',() => {
+  renderBulk();
+  $('bulkDialog').showModal();
+});
+$('addBulkFiles').addEventListener('click',() => $('files').click());
+$('addBulkFolder').addEventListener('click',() => $('folders').click());
+$('clearBulk').addEventListener('click',() => {
+  bulkQueue = [];
+  $('bulkProgress').hidden = true;
+  renderBulk();
+});
+$('startBulk').addEventListener('click',runBulk);
+for (const [id, convert] of [['files',fromFiles],['folders',fromFolder]]) {
+  $(id).addEventListener('change',event => {
+    const files = Array.from(event.target.files);
+    event.target.value = '';
+    if (!files.length) return;
+    const groups = convert(files);
+    if ($('bulkDialog').open) {
+      enqueueBulk(groups);
+      return;
+    }
+    if ($('addDialog').open) $('addDialog').close();
+    selectUploads(groups);
+  });
+}
+$('drop').addEventListener('dragover',event => { event.preventDefault(); $('drop').classList.add('drag'); });
+$('drop').addEventListener('dragleave',event => { if (!event.currentTarget.contains(event.relatedTarget)) $('drop').classList.remove('drag'); });
+$('drop').addEventListener('drop',dropItems);
+$('linkForm').addEventListener('submit',async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    await api('/api/items','POST',{kind:'url',name:$('linkName').value.trim(),url:$('linkUrl').value.trim()});
+    $('linkForm').reset();
+    $('addDialog').close();
+    $('query').value = '';
+    setFilter('all');
+    await refresh();
+    toast('웹 주소를 등록했습니다.');
+  } catch (error) { showError(error); }
+  finally { button.disabled = false; }
+});
+$('demo').addEventListener('click',startDemo);
+$('demoSource').addEventListener('click',() => openSource(null,{path:'neon-dash.html'}));
+document.querySelectorAll('dialog .close').forEach(button => button.addEventListener('click',() => button.closest('dialog').close()));
+$('viewDialog').addEventListener('close',() => {
+  viewToken++;
+  $('viewContent').replaceChildren();
+});
+setFilter('all');
+refresh();
+</script></body></html>
